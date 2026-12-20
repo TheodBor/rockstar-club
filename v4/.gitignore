@@ -1,0 +1,8 @@
+dist/
+.env*
+.dev.vars*
+.pilot-*
+*.sqlite
+*.sqlite-*
+rockstar-backup-*.json
+node_modules/
