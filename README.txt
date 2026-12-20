@@ -1,0 +1,3 @@
+ROCKSTAR CLUB DIGITAL v2.0 DEMO
+Upload index.html and logo.jpg to the root of GitHub Pages.
+Local prototype: all records are stored in localStorage. Telegram user name is unverified. No real access control, bot notifications, shared database, cloud backups or secure audit log. Never store secrets or confidential information. Voting is local, applications and notifications are draft records, IDs are illustrative. Gallery uses external HTTPS image links. Backup export only. Existing v1 data on the same origin is reused. Production requires server-side Telegram initData verification, authorization, database and bot token stored server-side. No live deployment performed.
