@@ -1,0 +1,12 @@
+function validateBackup(x){
+ if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Неверный формат');
+ const strings=a=>Array.isArray(a)&&a.length<=10000&&a.every(v=>typeof v==='string'&&v.length<=2000);
+ if(!strings(x.members)||!strings(x.cars)||!strings(x.property)||typeof x.archive!=='string'||x.archive.length>200000||!Array.isArray(x.money)||x.money.length>10000||!x.money.every(v=>v&&typeof v.label==='string'&&v.label.length<=2000&&Number.isSafeInteger(v.amount)))throw Error('Некорректные данные архива');
+ const result={members:x.members,cars:x.cars,property:x.property,money:x.money,archive:x.archive,theme:x.theme===1?1:0,log:strings(x.log)?x.log:[],ids:{},nextId:2,extra:{}};
+ for(const n of x.members){const id=x.ids&&Object.hasOwn(x.ids,n)?x.ids[n]:null;if(Number.isSafeInteger(id)&&id>2&&!Object.values(result.ids).includes(id))Object.defineProperty(result.ids,n,{value:id,enumerable:true,writable:true,configurable:true});}
+ result.nextId=Math.max(2,...Object.values(result.ids),Number.isSafeInteger(x.nextId)?x.nextId:2);
+ for(const k of ['Заявки','Ранги','Уведомления','Галерея','Награды','Голосования']){const a=x.extra?.[k];if(Array.isArray(a)&&a.length<=10000&&a.every(v=>strings(v)&&v.length>=2&&v.length<=3))result.extra[k]=a;}
+ return result;
+}
+function restorePanel(){const exportButton=el('button','Скачать серверный резерв (основатель)');exportButton.onclick=async()=>{try{if(!sessionToken||verifiedAccount?.role!=='founder'||!window.ROCKSTAR_WORKER_URL)throw Error('Требуется вход основателя');const r=await fetch(window.ROCKSTAR_WORKER_URL+'/backup/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionToken})});const d=await r.json();if(!r.ok)throw Error(d.error);const url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='rockstar-private-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){alert(e.message)}};const f=el('input','');f.type='file';f.accept='.json,application/json';const status=el('p','');f.onchange=async()=>{try{const file=f.files[0];if(!file||file.size>2000000)throw Error('Файл до 2 МБ');const data=validateBackup(JSON.parse(await file.text()));if(!confirm('Заменить локальный архив? Сначала сохраните экспорт.'))return;localStorage.setItem('rockstar-v1',JSON.stringify(data));location.reload()}catch(e){status.textContent=e.message}};}
+if(typeof module!=='undefined')module.exports={validateBackup};

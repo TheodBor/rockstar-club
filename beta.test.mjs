@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import {issueSession,readSession} from './worker.mjs';
+const secret='test-only-secret',now=10000,t=await issueSession('123',secret,now);assert.equal((await readSession(t,secret,now)).id,'123');await assert.rejects(readSession(t,secret,now+3600));await assert.rejects(readSession(t.replace(/^123/,'124'),secret,now));await assert.rejects(readSession(t,'wrong',now));console.log('4 session checks passed');

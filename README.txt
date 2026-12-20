@@ -1,3 +1,25 @@
-ROCKSTAR CLUB DIGITAL v2.0 DEMO
-Upload index.html and logo.jpg to the root of GitHub Pages.
-Local prototype: all records are stored in localStorage. Telegram user name is unverified. No real access control, bot notifications, shared database, cloud backups or secure audit log. Never store secrets or confidential information. Voting is local, applications and notifications are draft records, IDs are illustrative. Gallery uses external HTTPS image links. Backup export only. Existing v1 data on the same origin is reused. Production requires server-side Telegram initData verification, authorization, database and bot token stored server-side. No live deployment performed.
+ROCKSTAR CLUB DIGITAL 3.0 Alpha 2 — облачный пилот
+1. Создайте проект Supabase. В SQL Editor выполните schema.sql один раз.
+2. В Authentication → Users создайте тестового пользователя с подтверждённым email и паролем. Скопируйте UUID. В SQL Editor выполните:
+INSERT INTO public.rc_access(user_id,can_write) VALUES ('UUID_ПОЛЬЗОВАТЕЛЯ',true);
+Для читателя используйте false. Отключите публичную регистрацию, если она не нужна.
+3. Загрузите index.html, style.css, app.js, cloud.js, logo.jpg в корень GitHub Pages. SQL не требуется публиковать.
+4. В разделе Облако введите URL проекта, публичный publishable или anon ключ, email и пароль. Не используйте service_role, secret key или токен бота.
+5. Войдите, нажмите Проверить облако, затем Опубликовать локальный снимок для первичного заполнения. На втором устройстве войдите разрешённым аккаунтом и загрузите общий снимок. Перед заменой экспортируйте резервную копию.
+Синхронизация ручная, целиком одним снимком; конфликт ревизий блокирует устаревшую запись. Не публикуйте старые локальные данные после проверки новой ревизии без сверки. Сессия хранится в памяти и требует повторного входа после перезагрузки/истечения токена. Выход очищает локальную сессию, не отзывает токен на сервере. Локальные данные доступны на устройстве после выхода. Не используйте для секретов или реальных персональных данных.
+Это не production: нет Telegram-авторизации, детальных серверных проверок записей, защищённого журнала, автоматической синхронизации, уведомлений и API игры. SQL и сетевой обмен требуют проверки на реальном проекте. Сохранены локальные разделы Alpha 1.
+
+ALPHA 3 — пилот проверки Telegram
+1. Разверните server/worker.mjs в Cloudflare Workers (из каталога server: npx wrangler deploy). Установите секрет BOT_TOKEN командой npx wrangler secret put BOT_TOKEN. Не помещайте токен в GitHub или клиент.
+2. В ALLOWED_USERS задайте JSON с проверенными числовыми Telegram ID и ролями founder/member. По умолчанию список пуст, доступ запрещён. APP_ORIGIN — origin сайта без пути.
+3. Загрузите клиентские файлы (index.html, style.css, app.js, cloud.js, auth.js, logo.jpg) на GitHub Pages. В Mini App откройте «Аккаунт», введите адрес Worker и нажмите проверку.
+4. Проверяется HMAC Telegram, срок 5 минут и список допуска. При истечении срока откройте Mini App заново. Это не полноценная сессия: повторное использование свежих подписанных данных возможно в пределах срока; endpoint только возвращает личность и роль, не изменяет данные. Роли не управляют локальными разделами или Supabase. Email-вход Alpha 2 сохранён отдельно. Не публикуйте приватные данные в локальном демо.
+5. Локальный тест: node server/test.mjs. Реальное развёртывание не проверено. Для следующего этапа нужна серверная сессия и проверка прав при каждом обращении к данным.
+
+ALPHA 4 — серверный реестр (отдельно от Supabase и локального демо).
+Создайте D1 в Cloudflare, добавьте в server/wrangler.toml секцию [[d1_databases]] с binding = "DB", database_name и database_id из панели Cloudflare. Выполните members.sql на этой базе. Настройте BOT_TOKEN и ALLOWED_USERS с реальными Telegram ID основателей (founder). Основатели имеют доступ по конфигурации, не добавляются автоматически в реестр. Участники добавляются основателем по Telegram ID; игровой ник не проверяется игрой. Не используйте чужие ID без согласия. Исключение отключает доступ к реестру, восстановление сохраняет номер. Повторный вход в Mini App нужен после истечения 5 минут initData. Сессии пока не реализованы. Старые разделы остаются локальными/отдельным Supabase-прототипом. Не публикуйте секреты. D1 не проверена на живом сервере.
+
+ALPHA 5: после members.sql применить server/management.sql к той же D1. Раздел «Управление» — общий журнал шести категорий, чтение активными участниками, добавление основателями. Финансовые итоги по всем записям; интерфейс показывает последние 200 записей. Это ручной учёт, не синхронизация с игрой. Автопарк, склад, документы, мероприятия и награды пока представлены журналом, а не специализированными CRUD-модулями. Старые локальные разделы и Supabase не объединены с D1. Не публиковать секреты. Повторно открывать Mini App при истечении initData.
+
+ALPHA 6 — ROCKSTAR CONNECT
+Экспериментальный источник https://api.blackrussia.online/servers.json упоминается в стороннем Parser-BlackRussia. Прямой ответ и разрешение на использование не подтверждены. По умолчанию мониторинг выключен. После подтверждения допустимости использования задайте ENABLE_BR_MONITOR=true в переменных Worker. Запрос выполняется только по кнопке; ограничение интерфейса 30 секунд, серверного rate limit пока нет. Перед публичным включением настройте ограничение запросов на Worker. Не передаются токены или игровые пароли. Онлайн 0 не означает отключение сервера. Время получения не гарантирует свежесть данных источника. Привязка ника локальная, скриншот только предпросмотр. OCR и семейный API отсутствуют. Тест: node server/connect.test.mjs (искусственные данные).

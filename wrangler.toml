@@ -1,0 +1,13 @@
+name = "rockstar-club-auth"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+[vars]
+APP_ORIGIN = "https://theodbor.github.io"
+ALLOWED_USERS = "{}"
+ENABLE_NOTICES = "false"
+ENABLE_BR_MONITOR = "false"
+# Uncomment and fill after creating D1:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "rockstar-club"
+# database_id = "YOUR_DATABASE_ID"

@@ -1,0 +1,8 @@
+function membersPanel(){
+ el('p','Серверный реестр D1. Не связан с локальным составом или игрой.');
+ const status=el('p','');const list=el('div','');
+ async function call(path,body={}){const base=window.ROCKSTAR_WORKER_URL;if(!base||!verifiedAccount)throw Error('Сначала проверьте аккаунт в разделе «Аккаунт»');const u=new URL(base);if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev')||u.origin!==base)throw Error('Некорректный адрес');const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,session:sessionToken})});const d=await r.json();if(!r.ok)throw Error(d.error);return d;}
+ async function load(){try{const d=await call('/members/list');list.replaceChildren();status.textContent='Серверный реестр: '+d.members.length;for(const m of d.members){const a=el('article','',list);el('span',m.nickname+' • RC-'+String(m.id).padStart(6,'0')+' • '+(m.active?'Активен':'Исключён'),a);if(d.role==='founder'&&m.role!=='founder'){const b=el('button',m.active?'Исключить':'Восстановить',a);b.onclick=()=>change({action:m.active?'remove':'restore',id:m.id});}}if(d.role==='founder'){const f=el('form','',list);const n=el('input','',f);n.placeholder='Игровой ник';n.required=true;const t=el('input','',f);t.placeholder='Telegram ID';t.required=true;el('button','Принять',f);f.onsubmit=e=>{e.preventDefault();change({action:'add',nickname:n.value.trim(),telegramId:t.value.trim()});};}}catch(e){status.textContent=e.message;}}
+ async function change(body){try{await call('/members/change',body);await load();}catch(e){status.textContent=e.message;}}
+ el('button','Обновить реестр').onclick=load;load();
+}

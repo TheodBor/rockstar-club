@@ -1,0 +1,8 @@
+ROCKSTAR CLUB DIGITAL 3.0 RC1 — инструкция к пилотному запуску
+1. В Cloudflare создайте D1 rockstar-club. В server/wrangler.toml раскомментируйте блок d1_databases и вставьте ID базы. Укажите реальные Telegram ID основателей в ALLOWED_USERS (JSON, значения founder). Не используйте игровые ID.
+2. В терминале из server/: npx wrangler login; npx wrangler d1 execute rockstar-club --remote --file=members.sql; затем аналогично management.sql. Для отображения основателей в реестре добавьте их строки в members с role founder и реальными Telegram ID через D1 console.
+3. npx wrangler secret put BOT_TOKEN; npx wrangler secret put SESSION_SECRET (случайный секрет минимум 32 символа); npx wrangler deploy. Токен никогда не публикуйте.
+4. В config.js вставьте HTTPS origin развёрнутого Worker без слеша. Загрузите клиентские файлы HTML/CSS/JS и logo.jpg в корень GitHub Pages (не ZIP). Откройте через меню бота.
+5. Уведомления: добавьте бота в согласованный семейный чат с правом отправки. npx wrangler secret put NOTICE_CHAT_ID (числовой ID чата); ENABLE_NOTICES = "true" в wrangler.toml; повторно deploy. Отправка вручную только основателем, без автоматических рассылок. Не повторяйте отправку при неопределённом результате без проверки чата.
+6. Проверьте вход двух основателей и участника, запрет записи участником, отзыв доступа, финансы, резерв, уведомление в тестовом чате. CONNECT оставьте выключенным до подтверждения источника. Локальный архив не переносится автоматически. Серверный экспорт не восстанавливается автоматически.
+RC1 не является проверенным production-релизом. Реальные облачные ресурсы и бот не подключены. Старые инструкции сохранены для истории; при расхождении используйте RC1.txt.
