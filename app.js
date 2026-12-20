@@ -16,9 +16,9 @@ function drawHome(){
   el('p',roleTitle()+' • серверный аккаунт',panel);
   const b=el('button','Мой профиль',panel);b.className='secondary';b.onclick=()=>go('Аккаунт');
  }else{
-  el('h3',authBusy?'Подключаемся к клубу…':'Добро пожаловать',panel);
+  el('h3',authBusy?'Подключаемся к клубу…':localIdentity?.ok?'Твой профиль доступен':'Добро пожаловать',panel);
   el('p',authMessage||'Войди через Telegram, чтобы открыть общие разделы.',panel);
-  if(hasTelegram()){const b=el('button',authBusy?'Подключаемся…':'Войти в клуб',panel);b.className='primary';b.disabled=authBusy;b.onclick=signIn;}
+  if(hasTelegram()){const b=el('button','Открыть мой профиль',panel);b.className='primary';b.onclick=()=>go('Аккаунт');}
   else openBotLink(panel);
  }
  el('h3','Разделы клуба').className='section-title';

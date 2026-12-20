@@ -77,3 +77,9 @@ footer{padding:24px 3px 4px;font-size:12px}
  .club-header{padding:9px 13px}
 }
 @media(max-width:340px){.brand small{font-size:8px}.header-inner{gap:7px}.account-state{padding:8px}.page-button strong{font-size:14px}}
+.personal-card h3{margin-top:8px;font-size:23px}
+.nickname-form{background:var(--bg);border:0;margin:16px 0 0;padding:13px;border-radius:12px}
+.nickname-form label{display:grid;gap:7px;color:var(--muted);font-size:13px}
+.verified-text{color:var(--ok)!important}
+.diagnostic-code{display:block;color:var(--muted);font:12px ui-monospace,monospace;margin:0 0 12px}
+.profile-card>button+button{margin-top:9px}
